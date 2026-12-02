@@ -20,7 +20,7 @@ struct ContentView: View {
             Color.black.ignoresSafeArea()
 
             WebView(model: model)
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: .bottom)
 
             if model.isLoading {
                 VStack(spacing: 0) {
