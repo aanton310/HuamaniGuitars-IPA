@@ -12,28 +12,32 @@ final class HuamaniGuitarsUITests: XCTestCase {
         let webView = app.webViews["huamaniWebView"]
         XCTAssertTrue(webView.waitForExistence(timeout: 10), "WKWebView should exist")
 
-        // Wait for live https://www.huamaniguitars.com/ React hero button to render
-        let inspectFlagship = webView.buttons["Ver Serie HG PSM"]
-        let exploreCatalog = webView.links["Explorar Catálogo"]
+        let flagshipPredicate = NSPredicate(format: "label CONTAINS[c] 'Ver Serie HG PSM'")
+        let catalogPredicate = NSPredicate(format: "label CONTAINS[c] 'Explorar Catálogo'")
+        let inspectFlagship = webView.buttons.matching(flagshipPredicate).firstMatch
+        let exploreCatalog = webView.links.matching(catalogPredicate).firstMatch
+
         let loadedHero = inspectFlagship.waitForExistence(timeout: 25) || exploreCatalog.waitForExistence(timeout: 5)
         XCTAssertTrue(loadedHero, "Live HuamaniGuitars site must render hero CTA in WKWebView")
         XCTAssertFalse(app.staticTexts["huamaniErrorTitle"].exists, "Error overlay must not be displayed")
         captureScreenshot(app: app, name: "01_LiveSite_Hero")
 
-        // Open flagship instrument modal ("Ver Serie HG PSM")
+        // Open flagship instrument modal
         if inspectFlagship.exists && inspectFlagship.isHittable {
             inspectFlagship.tap()
+            let closePredicate = NSPredicate(format: "label CONTAINS[c] 'Cerrar ficha'")
+            let closeModal = webView.buttons.matching(closePredicate).firstMatch
+            XCTAssertTrue(closeModal.waitForExistence(timeout: 8), "Instrument modal should open with close button")
             sleep(2)
             captureScreenshot(app: app, name: "02_InstrumentModal")
 
-            let closeModal = webView.buttons["Cerrar ficha"]
-            if closeModal.waitForExistence(timeout: 5) && closeModal.isHittable {
+            if closeModal.isHittable {
                 closeModal.tap()
                 sleep(1)
             }
         }
 
-        // Scroll to showcase catalog
+        // Scroll down to Showcase catalog and capture
         webView.swipeUp()
         webView.swipeUp()
         sleep(2)
