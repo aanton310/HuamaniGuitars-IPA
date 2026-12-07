@@ -22,15 +22,22 @@ final class WebViewModel: ObservableObject {
 
     func reload() {
         loadErrorMessage = nil
-        if webView?.url == nil {
-            webView?.load(URLRequest(url: Self.homeURL))
-        } else {
-            webView?.reload()
-        }
+        let targetURL = webView?.url ?? Self.homeURL
+        let request = URLRequest(
+            url: targetURL,
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: 30
+        )
+        webView?.load(request)
     }
 
     func goHome() {
         loadErrorMessage = nil
-        webView?.load(URLRequest(url: Self.homeURL))
+        let request = URLRequest(
+            url: Self.homeURL,
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: 30
+        )
+        webView?.load(request)
     }
 }
